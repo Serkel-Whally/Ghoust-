@@ -46,7 +46,7 @@ router.post("/", authenticate, async (req, res, next) => {
       res.status(400).json({ error: "Check the listing details and try again.", details: parsed.error.flatten() });
       return;
     }
-    const user = await User.findById(req.userId).select("name username accountType status").lean();
+    const user = await User.findById(req.userId).select("name username accountType status").lean().exec() as { _id: unknown; name: string; username: string; accountType: string; status: string } | null;
     if (!user || user.status !== "active") { res.status(403).json({ error: "This account cannot publish listings." }); return; }
     if (user.accountType !== "creator") { res.status(403).json({ error: "Creator access is required to publish a listing." }); return; }
     const base = makeSlug(parsed.data.title) || "listing";
