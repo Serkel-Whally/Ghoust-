@@ -52,7 +52,7 @@ router.post("/register", async (req, res, next) => {
     const data = parsed.data;
     const email = data.email.toLowerCase();
     const username = data.username.toLowerCase();
-    const existing = await User.findOne({ $or: [{ email }, { username }] }).select("_id email username").lean();
+    const existing = await User.findOne({ $or: [{ email }, { username }] }).select("_id email username").lean().exec() as { email?: string; username?: string } | null;
     if (existing) {
       res.status(409).json({ error: existing.email === email ? "An account with this email already exists" : "That username is already taken" });
       return;
