@@ -30,8 +30,15 @@ Registration requires a name, email, username, and password of at least 10 chara
 - `GET /api/listings/categories` — categories currently represented by active listings.
 - `GET /api/listings/:slug` — one active listing.
 
-Listing kinds: `digital`, `physical`, `service`.
-Sort values: `newest`, `price_asc`, `price_desc`.
+Listing kinds: `digital`, `physical`, `service`. Sort values: `newest`, `price_asc`, `price_desc`.
+
+### Ghoust Spotlight
+
+- `GET /api/spotlight` — editorial feed of featured active listings, time-limited drops, published collections, and verified creators.
+- `PATCH /api/spotlight/listings/:listingId` — mark a listing featured and/or set its drop end date and label (administrator Bearer token required).
+- `POST /api/spotlight/collections` — create a curated collection with active listing IDs (administrator Bearer token required). Set status to `published` to make it public.
+
+Spotlight administration uses the same comma-separated `ADMIN_EMAILS` allowlist as creator verification. Drop listings are shown only while their `spotlightUntil` date is in the future. Collection listing IDs must refer to unique active listings.
 
 ### Ghoust Connect (Bearer token required)
 
@@ -49,7 +56,7 @@ Only conversation participants can read or send messages. Conversations are tied
 - `GET /api/verification/admin/applications?status=pending` — list applications for authorised reviewers.
 - `PATCH /api/verification/admin/applications/:applicationId` — approve or reject a pending application; body: `{ "status": "approved" | "rejected", "reviewNote": "..." }`.
 
-Only creator accounts can apply. A unique pending-application constraint prevents duplicate submissions. Approval is the only path that sets the account's `verified` flag; users cannot set it through profile editing. Reviewer endpoints require the signed-in account email to appear in the backend `ADMIN_EMAILS` environment variable (comma-separated). Configure this on the backend host before using the review queue. Review evidence should be limited to public portfolio or professional links; do not request passwords or private identity documents through this form.
+Only creator accounts can apply. Approval is the only path that sets the account's `verified` flag. Reviewer endpoints require the signed-in account email to appear in the backend `ADMIN_EMAILS` environment variable (comma-separated).
 
 ### Operations
 
@@ -58,4 +65,4 @@ Only creator accounts can apply. A unique pending-application constraint prevent
 
 ## Security and production notes
 
-Set a unique, high-entropy `JWT_SECRET` in the deployment environment. Never commit `.env` or credentials. Tokens are signed with an issuer and audience and expire after seven days. Account registration and profile editing are implemented; email verification, password reset, refresh-token rotation, rate limiting, creator storefronts, listing management, moderation, and payments remain future work. Do not accept real payments until checkout, authorization, webhook verification, and dispute/refund handling are implemented.
+Set a unique, high-entropy `JWT_SECRET` in the deployment environment. Never commit `.env` or credentials. Tokens expire after seven days. Email verification, password reset, refresh-token rotation, rate limiting, listing moderation, and payments remain future work. Do not accept real payments until checkout, authorization, webhook verification, and dispute/refund handling are implemented.
