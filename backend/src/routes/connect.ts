@@ -24,14 +24,14 @@ router.post("/conversations", async (req, res, next) => {
   try {
     const parsed = z.object({ listingId: idSchema }).safeParse(req.body);
     if (!parsed.success) { res.status(400).json({ error: "A valid listing is required." }); return; }
-    const listing = await Listing.findOne({ _id: parsed.data.listingId, status: "active" }).select("sellerId").lean().exec();
+    const listing = await Listing.findOne({ _id: parsed.data.listingId, status: "active" }).select("sellerId").lean().exec() as unknown as { sellerId: string } | null;
     if (!listing) { res.status(404).json({ error: "This listing is unavailable." }); return; }
     if (String(listing.sellerId) === req.userId) { res.status(400).json({ error: "You cannot message yourself about your own listing." }); return; }
-    const creator = await User.findOne({ _id: listing.sellerId, accountType: "creator", status: "active" }).select("_id").lean().exec();
-    if (!creator) { res.status(404).json({ error: "The creator is unavailable." }); return; }
+    const creatorExists = await User.exists({ _id: listing.sellerId, accountType: "creator", status: "active" });
+    if (!creatorExists) { res.status(404).json({ error: "The creator is unavailable." }); return; }
     const conversation = await Conversation.findOneAndUpdate(
-      { listingId: listing._id, buyerId: req.userId, creatorId: creator._id },
-      { $setOnInsert: { listingId: listing._id, buyerId: req.userId, creatorId: creator._id, lastMessageAt: new Date() } },
+      { listingId: parsed.data.listingId, buyerId: req.userId, creatorId: listing.sellerId },
+      { $setOnInsert: { listingId: parsed.data.listingId, buyerId: req.userId, creatorId: listing.sellerId, lastMessageAt: new Date() } },
       { upsert: true, new: true, setDefaultsOnInsert: true }
     ).lean().exec();
     res.status(200).json({ conversation });
@@ -74,8 +74,8 @@ router.post("/conversations/:conversationId/messages", async (req, res, next) =>
     if (!parsed.success) { res.status(400).json({ error: "Messages must contain 1–4,000 characters." }); return; }
     const conversation = await isParticipant(req.params.conversationId, req.userId!);
     if (!conversation) { res.status(404).json({ error: "Conversation not found." }); return; }
-    const message = await Message.create({ conversationId: conversation._id, senderId: req.userId, body: parsed.data.body });
-    await Conversation.updateOne({ _id: conversation._id }, { $set: { lastMessageAt: message.createdAt } });
+    const message = await Message.create({ conversationId: req.params.conversationId, senderId: req.userId, body: parsed.data.body });
+    await Conversation.updateOne({ _id: req.params.conversationId }, { $set: { lastMessageAt: message.createdAt } });
     res.status(201).json({ message });
   } catch (error) { next(error); }
 });
