@@ -1,6 +1,8 @@
 import { Router } from "express";
 import { z } from "zod";
 import { Listing } from "../models/Listing";
+import { User } from "../models/User";
+import { authenticate } from "../middleware/authenticate";
 
 const router = Router();
 
@@ -11,6 +13,55 @@ const querySchema = z.object({
   sort: z.enum(["newest", "price_asc", "price_desc"]).default("newest"),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(40).default(12)
+});
+
+
+const createSchema = z.object({
+  title: z.string().trim().min(4).max(120),
+  description: z.string().trim().min(20).max(5000),
+  kind: z.enum(["digital", "physical", "service"]),
+  category: z.string().trim().min(2).max(60),
+  price: z.number().finite().min(0).max(100000000),
+  currency: z.string().trim().length(3).default("USD"),
+  images: z.array(z.string().url()).max(6).default([]),
+  tags: z.array(z.string().trim().min(1).max(24)).max(10).default([])
+});
+
+function makeSlug(value: string) {
+  return value.toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 90);
+}
+
+router.get("/mine", authenticate, async (req, res, next) => {
+  try {
+    const items = await Listing.find({ sellerId: req.userId }).sort({ updatedAt: -1 }).lean();
+    res.json({ items });
+  } catch (error) { next(error); }
+});
+
+router.post("/", authenticate, async (req, res, next) => {
+  try {
+    const parsed = createSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "Check the listing details and try again.", details: parsed.error.flatten() });
+      return;
+    }
+    const user = await User.findById(req.userId).select("name username accountType status").lean();
+    if (!user || user.status !== "active") { res.status(403).json({ error: "This account cannot publish listings." }); return; }
+    if (user.accountType !== "creator") { res.status(403).json({ error: "Creator access is required to publish a listing." }); return; }
+    const base = makeSlug(parsed.data.title) || "listing";
+    const slug = `${base}-${String(req.userId).slice(-6)}-${Date.now().toString(36)}`;
+    const item = await Listing.create({
+      ...parsed.data,
+      slug,
+      sellerId: user._id,
+      sellerName: user.name,
+      sellerSlug: user.username,
+      status: "active",
+      publishedAt: new Date()
+    });
+    res.status(201).json({ item });
+  } catch (error) { next(error); }
 });
 
 router.get("/", async (req, res, next) => {
