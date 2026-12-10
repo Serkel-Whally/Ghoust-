@@ -8,10 +8,11 @@ import { apiRequest } from "@/lib/api";
 
 type Listing = { _id: string; title: string; slug: string; category: string; kind: string; price: number; currency: string; images: string[]; sellerName: string; featured: boolean };
 type Drop = { _id: string; title: string; description: string; startsAt: string; endsAt: string; active: boolean; listingId: { _id: string; title: string; slug: string } | null };
+type Collection = { _id:string; title:string; slug:string; description:string; status:"draft"|"published"|"archived"; listingIds:Array<{_id:string;title:string}> };
 export default function SpotlightManagePage() {
   const router = useRouter();
   const [listings,setListings]=useState<Listing[]>([]);
-  const [drops,setDrops]=useState<Drop[]>([]);
+  const [drops,setDrops]=useState<Drop[]>([]);\n  const [collections,setCollections]=useState<Collection[]>([]);
   const [title,setTitle]=useState("");
   const [description,setDescription]=useState("");
   const [listingId,setListingId]=useState("");
@@ -56,8 +57,14 @@ export default function SpotlightManagePage() {
     event.preventDefault();setBusy("new-collection");setError("");setNotice("");
     try{
       await apiRequest("/api/spotlight/collections",{method:"POST",body:JSON.stringify({title:collectionTitle,description:collectionDescription,coverImage:collectionCover||undefined,listingIds:collectionListingIds,status:"published"})});
-      setCollectionTitle("");setCollectionDescription("");setCollectionCover("");setCollectionListingIds([]);setNotice("Your curated collection is now live on Spotlight.");
+      setCollectionTitle("");setCollectionDescription("");setCollectionCover("");setCollectionListingIds([]);setNotice("Your curated collection is now live on Spotlight.");await load();
     }catch(e){setError(e instanceof Error?e.message:"Could not publish this collection.");}
+    finally{setBusy("");}
+  }
+  async function updateCollectionStatus(collection:Collection,status:Collection["status"]){
+    setBusy(collection._id);setError("");setNotice("");
+    try{await apiRequest("/api/spotlight/admin/collections/"+collection._id,{method:"PATCH",body:JSON.stringify({status})});setCollections(items=>items.map(item=>item._id===collection._id?{...item,status}:item));setNotice(status==="published"?"Collection published.":status==="archived"?"Collection archived.":"Collection saved as a draft.");}
+    catch(e){setError(e instanceof Error?e.message:"Could not update this collection.");}
     finally{setBusy("");}
   }
   async function toggleDrop(drop:Drop){
@@ -84,6 +91,9 @@ export default function SpotlightManagePage() {
             <label>Choose listings<select multiple size={Math.min(6,Math.max(3,listings.length))} value={collectionListingIds} onChange={e=>setCollectionListingIds(Array.from(e.target.selectedOptions,option=>option.value))} required>{listings.map(item=><option value={item._id} key={item._id}>{item.title} — {item.sellerName}</option>)}</select><small className="muted">Select one or more active listings. Use Ctrl or ⌘ to select multiple on desktop.</small></label>
             <button className="primary" disabled={busy==="new-collection"||!listings.length||!collectionListingIds.length}>{busy==="new-collection"?<LoaderCircle size={16} className="spin"/>:<Plus size={16}/>} Publish collection</button>
           </form>
+        </section>
+        <section className="spotlight-admin-section"><div className="spotlight-admin-heading"><div><div className="eyebrow">Your editorial library</div><h2 className="display">Published collections.</h2><p>Manage visibility and reopen a collection whenever its edit is ready.</p></div><span>{collections.length} total</span></div>
+          <div className="spotlight-admin-list">{collections.map(collection=><div className="spotlight-admin-listing" key={collection._id}><div className="spotlight-admin-thumb"><Sparkles size={19}/></div><div className="spotlight-admin-listing-info"><strong>{collection.title}</strong><small>{collection.listingIds.length} selected finds · /spotlight/collections/{collection.slug}</small><span className={collection.status==="published"?"drop-admin-status active":"drop-admin-status"}>{collection.status.toUpperCase()}</span></div>{collection.status==="published"?<button className="ghost-btn" disabled={busy===collection._id} onClick={()=>void updateCollectionStatus(collection,"archived")}>Archive</button>:<button className="ghost-btn" disabled={busy===collection._id} onClick={()=>void updateCollectionStatus(collection,"published")}>Publish</button>}</div>)}{!collections.length&&<div className="spotlight-empty">No collections yet. Publish your first curated edit above.</div>}</div>
         </section>
         <section className="spotlight-admin-section"><div className="spotlight-admin-heading"><div><div className="eyebrow">Timed releases</div><h2 className="display">Schedule a drop.</h2><p>Choose an active listing and define exactly when its drop goes live and ends.</p></div><CalendarClock size={22}/></div>
           <form className="card spotlight-drop-form" onSubmit={createDrop}>
