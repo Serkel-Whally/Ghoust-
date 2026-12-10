@@ -4,7 +4,7 @@ import Link from "next/link";
 import {useParams,useRouter} from "next/navigation";
 import {ArrowLeft,Bookmark,Ghost,LoaderCircle,ShieldCheck,BadgeCheck} from "lucide-react";
 import {apiRequest} from "@/lib/api";
-type Listing={_id:string;sellerId:string;title:string;description:string;kind:string;category:string;price:number;currency:string;images:string[];sellerName:string;sellerSlug:string;sellerId?:{verified:boolean};featured:boolean};
+type Listing={_id:string;title:string;description:string;kind:string;category:string;price:number;currency:string;images:string[];sellerName:string;sellerSlug:string;sellerId?:{verified:boolean};featured:boolean};
 export default function ListingPage(){const params=useParams<{slug:string}>();const router=useRouter();const [item,setItem]=useState<Listing|null>(null);const [loading,setLoading]=useState(true);const [error,setError]=useState("");const [saved,setSaved]=useState(false);
 useEffect(()=>{apiRequest<{item:Listing}>("/api/listings/"+encodeURIComponent(params.slug)).then(d=>setItem(d.item)).catch(e=>setError(e instanceof Error?e.message:"This find could not be loaded.")).finally(()=>setLoading(false));},[params.slug]);
 async function contactCreator(){if(!window.localStorage.getItem("ghoust_token")){router.push("/login");return;}if(!item)return;try{const result=await apiRequest<{conversation:{_id:string}}>("/api/connect/conversations",{method:"POST",body:JSON.stringify({listingId:item._id})});router.push("/connect/"+result.conversation._id);}catch(e){setError(e instanceof Error?e.message:"Could not start a conversation.");}}
