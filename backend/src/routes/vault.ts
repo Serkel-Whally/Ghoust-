@@ -28,7 +28,7 @@ router.post("/", async (req, res, next) => {
       { userId: req.userId, listingId: listing._id },
       { $setOnInsert: { userId: req.userId, listingId: listing._id } },
       { upsert: true, new: true, setDefaultsOnInsert: true }
-    ).lean();
+    ).lean().exec() as { _id: unknown } | null;
     res.status(200).json({ saved: true, itemId: saved?._id });
   } catch (error) { next(error); }
 });
