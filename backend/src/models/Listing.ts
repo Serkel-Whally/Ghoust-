@@ -1,7 +1,7 @@
 import { Schema, model, models } from "mongoose";
 
 const listingSchema = new Schema({
-  title: { type: String, required: true, trim: true, maxlength: 120, index: "text" },
+  title: { type: String, required: true, trim: true, maxlength: 120 },
   slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
   description: { type: String, required: true, trim: true, maxlength: 5000 },
   kind: { type: String, enum: ["digital", "physical", "service"], required: true, index: true },
