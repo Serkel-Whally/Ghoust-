@@ -13,8 +13,8 @@ export default function Home() {
     <div style={{borderBottom:"1px solid var(--line)",background:"#0c0912"}}>
       <div className="shell" style={{height:76,display:"flex",alignItems:"center",justifyContent:"space-between",gap:20}}>
         <a href="#" style={{display:"flex",alignItems:"center",gap:10,fontWeight:800,fontSize:22}}><span style={{width:34,height:34,borderRadius:12,display:"grid",placeItems:"center",background:"linear-gradient(145deg,#b477ff,#642bb4)"}}><Ghost size={21}/></span><span className="display">ghoust<span style={{color:"#ad7aff"}}>.</span></span></a>
-        <nav style={{display:"flex",gap:26,fontSize:13,color:"#c1b9cc"}} className="desktop-nav"><a href="#discover">Discover</a><a href="#drops">The Underground</a><a href="#categories">Categories</a><a href="#creators">For creators</a></nav>
-        <div style={{display:"flex",alignItems:"center",gap:10}}><a className="ghost-btn" href="#discover" style={{padding:"10px 14px"}}><Search size={15}/> <span className="search-label">Search</span></a><a className="primary" href="#join" style={{padding:"11px 17px",fontSize:12}}>Enter Ghoust <ArrowUpRight size={15}/></a></div>
+        <nav style={{display:"flex",gap:26,fontSize:13,color:"#c1b9cc"}} className="desktop-nav"><a href="#discover">Discover</a><a href="#drops">The Underground</a><a href="#categories">Categories</a><a href="/register">For creators</a></nav>
+        <div style={{display:"flex",alignItems:"center",gap:10}}><a className="ghost-btn" href="#discover" style={{padding:"10px 14px"}}><Search size={15}/> <span className="search-label">Search</span></a><a className="primary" href="/login" style={{padding:"11px 17px",fontSize:12}}>Enter Ghoust <ArrowUpRight size={15}/></a></div>
       </div>
     </div>
     <section style={{position:"relative",overflow:"hidden",padding:"92px 0 78px",background:"radial-gradient(ellipse at 78% 35%,#46216b66 0,transparent 38%),radial-gradient(ellipse at 15% 100%,#30134b55 0,transparent 42%)"}}>
