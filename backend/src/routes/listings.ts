@@ -79,7 +79,7 @@ router.get("/", async (req, res, next) => {
     const sortOption: Record<string, 1 | -1> = sort === "price_asc" ? { price: 1 } :
       sort === "price_desc" ? { price: -1 } : { publishedAt: -1, createdAt: -1 };
     const [items, total] = await Promise.all([
-      Listing.find(filter).select("-__v").sort(sortOption).skip((page - 1) * limit).limit(limit).lean(),
+      Listing.find(filter).select("-__v").populate("sellerId", "verified").sort(sortOption).skip((page - 1) * limit).limit(limit).lean(),
       Listing.countDocuments(filter)
     ]);
     res.json({ items, pagination: { page, limit, total, pages: Math.ceil(total / limit), hasMore: page * limit < total } });
@@ -97,7 +97,7 @@ router.get("/:slug", async (req, res, next) => {
   try {
     const slug = z.string().trim().min(1).max(140).safeParse(req.params.slug);
     if (!slug.success) { res.status(400).json({ error: "Invalid listing slug" }); return; }
-    const item = await Listing.findOne({ slug: slug.data, status: "active" }).lean();
+    const item = await Listing.findOne({ slug: slug.data, status: "active" }).populate("sellerId", "verified").lean();
     if (!item) { res.status(404).json({ error: "Listing not found" }); return; }
     res.json({ item });
   } catch (error) { next(error); }
