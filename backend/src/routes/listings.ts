@@ -25,8 +25,8 @@ router.get("/", async (req, res, next) => {
     if (category) filter.category = category;
     if (kind) filter.kind = kind;
     if (q) filter.$text = { $search: q };
-    const sortOption = sort === "price_asc" ? { price: 1 as const } :
-      sort === "price_desc" ? { price: -1 as const } : { publishedAt: -1 as const, createdAt: -1 as const };
+    const sortOption: Record<string, 1 | -1> = sort === "price_asc" ? { price: 1 } :
+      sort === "price_desc" ? { price: -1 } : { publishedAt: -1, createdAt: -1 };
     const [items, total] = await Promise.all([
       Listing.find(filter).select("-__v").sort(sortOption).skip((page - 1) * limit).limit(limit).lean(),
       Listing.countDocuments(filter)
