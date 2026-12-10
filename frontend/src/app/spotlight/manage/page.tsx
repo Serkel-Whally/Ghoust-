@@ -12,7 +12,8 @@ type Collection = { _id:string; title:string; slug:string; description:string; s
 export default function SpotlightManagePage() {
   const router = useRouter();
   const [listings,setListings]=useState<Listing[]>([]);
-  const [drops,setDrops]=useState<Drop[]>([]);\n  const [collections,setCollections]=useState<Collection[]>([]);
+  const [drops,setDrops]=useState<Drop[]>([]);
+  const [collections,setCollections]=useState<Collection[]>([]);
   const [title,setTitle]=useState("");
   const [description,setDescription]=useState("");
   const [listingId,setListingId]=useState("");
