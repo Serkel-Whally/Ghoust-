@@ -13,6 +13,8 @@ const listingSchema = new Schema({
   sellerName: { type: String, required: true, trim: true, maxlength: 80 },
   sellerSlug: { type: String, required: true, lowercase: true, trim: true },
   featured: { type: Boolean, default: false, index: true },
+  spotlightUntil: { type: Date, default: null, index: true },
+  spotlightLabel: { type: String, trim: true, maxlength: 40, default: "LIMITED DROP" },
   status: { type: String, enum: ["draft", "active", "paused", "sold"], default: "draft", index: true },
   tags: [{ type: String, trim: true, lowercase: true, maxlength: 24 }],
   publishedAt: { type: Date, default: null, index: true }
