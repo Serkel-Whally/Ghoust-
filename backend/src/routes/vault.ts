@@ -22,11 +22,11 @@ router.post("/", async (req, res, next) => {
   try {
     const parsed = z.object({ listingId: z.string().regex(/^[a-f\d]{24}$/i) }).safeParse(req.body);
     if (!parsed.success) { res.status(400).json({ error: "A valid listing is required." }); return; }
-    const listing = await Listing.findOne({ _id: parsed.data.listingId, status: "active" }).select("_id").lean().exec();
-    if (!listing) { res.status(404).json({ error: "This listing is no longer available." }); return; }
+    const listingExists = await Listing.exists({ _id: parsed.data.listingId, status: "active" });
+    if (!listingExists) { res.status(404).json({ error: "This listing is no longer available." }); return; }
     await VaultItem.findOneAndUpdate(
-      { userId: req.userId, listingId: listing._id },
-      { $setOnInsert: { userId: req.userId, listingId: listing._id } },
+      { userId: req.userId, listingId: parsed.data.listingId },
+      { $setOnInsert: { userId: req.userId, listingId: parsed.data.listingId } },
       { upsert: true, new: true, setDefaultsOnInsert: true }
     ).exec();
     res.status(200).json({ saved: true });
