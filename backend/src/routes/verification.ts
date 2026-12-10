@@ -29,7 +29,7 @@ const applicationSchema = z.object({
 router.get("/me", async (req, res, next) => {
   try {
     const [user, application] = await Promise.all([
-      User.findById(req.userId).select("accountType verified").lean().exec(),
+      User.findById(req.userId).select("accountType verified").lean().exec() as unknown as Promise<{ accountType: string; verified: boolean } | null>,
       VerificationApplication.findOne({ userId: req.userId }).sort({ createdAt: -1 }).lean().exec()
     ]);
     if (!user) { res.status(404).json({ error: "Account not found." }); return; }
