@@ -6,6 +6,7 @@ import mongoose from "mongoose";
 import listingsRouter from "./routes/listings";
 import authRouter from "./routes/auth";
 import vaultRouter from "./routes/vault";
+import connectRouter from "./routes/connect";
 import { notFound } from "./middleware/notFound";
 import { errorHandler } from "./middleware/errorHandler";
 
@@ -34,6 +35,7 @@ app.get("/api", (_req, res) => {
 app.use("/api/auth", authRouter);
 app.use("/api/listings", listingsRouter);
 app.use("/api/vault", vaultRouter);
+app.use("/api/connect", connectRouter);
 app.use(notFound);
 app.use(errorHandler);
 
