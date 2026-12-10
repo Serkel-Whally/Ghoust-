@@ -16,7 +16,7 @@ export function authenticate(req: Request, res: Response, next: NextFunction) {
     return;
   }
   try {
-    const payload = jwt.verify(token, secret);
+    const payload = jwt.verify(token, secret, { issuer: "ghoust-api", audience: "ghoust-app" });
     if (typeof payload !== "object" || typeof payload.sub !== "string") {
       res.status(401).json({ error: "Invalid or expired session" });
       return;
