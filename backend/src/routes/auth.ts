@@ -100,4 +100,31 @@ router.get("/me", authenticate, async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
+
+const profileSchema = z.object({
+  name: z.string().trim().min(2).max(80).optional(),
+  bio: z.string().trim().max(500).optional(),
+  avatarUrl: z.string().trim().url().max(500).optional().or(z.literal(""))
+});
+
+router.patch("/me", authenticate, async (req, res, next) => {
+  try {
+    const parsed = profileSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "Invalid profile details", details: parsed.error.flatten() });
+      return;
+    }
+    const user = await User.findOneAndUpdate(
+      { _id: req.userId, status: "active" },
+      { $set: parsed.data },
+      { new: true, runValidators: true }
+    ).lean();
+    if (!user) {
+      res.status(404).json({ error: "Account not found" });
+      return;
+    }
+    res.json({ user: publicUser(user) });
+  } catch (error) { next(error); }
+});
+
 export default router;
