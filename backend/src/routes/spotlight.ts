@@ -3,8 +3,10 @@ import { z } from "zod";
 import { Listing } from "../models/Listing";
 import { User } from "../models/User";
 import { SpotlightDrop } from "../models/SpotlightDrop";
+import { authenticate } from "../middleware/authenticate";
 
 const router = Router();
+router.use("/admin", authenticate);
 
 async function requireAdmin(req: Request, res: Response, next: NextFunction) {
   try {
