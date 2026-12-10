@@ -9,6 +9,7 @@ import vaultRouter from "./routes/vault";
 import connectRouter from "./routes/connect";
 import verificationRouter from "./routes/verification";
 import spotlightRouter from "./routes/spotlight";
+import spotlightRouter from "./routes/spotlight";
 import { notFound } from "./middleware/notFound";
 import { errorHandler } from "./middleware/errorHandler";
 
@@ -39,6 +40,7 @@ app.use("/api/listings", listingsRouter);
 app.use("/api/vault", vaultRouter);
 app.use("/api/connect", connectRouter);
 app.use("/api/verification", verificationRouter);
+app.use("/api/spotlight", spotlightRouter);
 app.use("/api/spotlight", spotlightRouter);
 app.use(notFound);
 app.use(errorHandler);
