@@ -34,11 +34,18 @@ Listing kinds: `digital`, `physical`, `service`. Sort values: `newest`, `price_a
 
 ### Ghoust Spotlight
 
-- `GET /api/spotlight` — editorial feed of featured active listings, time-limited drops, published collections, and verified creators.
-- `PATCH /api/spotlight/listings/:listingId` — mark a listing featured and/or set its drop end date and label (administrator Bearer token required).
-- `POST /api/spotlight/collections` — create a curated collection with active listing IDs (administrator Bearer token required). Set status to `published` to make it public.
+- `GET /api/spotlight` — editorial feed of featured active listings, currently live drops, published collections, and verified creators.
+- `GET /api/spotlight/collections/:slug` — one published collection with its active listings.
+- `GET /api/spotlight/admin/listings` — active listings for editorial selection (administrator Bearer token required).
+- `PATCH /api/spotlight/admin/listings/:listingId/feature` — feature or unfeature an active listing (administrator Bearer token required).
+- `GET /api/spotlight/admin/drops` — list scheduled drops (administrator Bearer token required).
+- `POST /api/spotlight/admin/drops` — schedule a drop for an active listing; body includes `title`, `description`, `listingId`, `startsAt`, and `endsAt`.
+- `PATCH /api/spotlight/admin/drops/:dropId` — pause or reactivate a drop.
+- `GET /api/spotlight/admin/collections` — list editorial collections (administrator Bearer token required).
+- `POST /api/spotlight/collections` — create a collection with a title, description, optional cover image, and unique active `listingIds`; choose `draft` or `published`.
+- `PATCH /api/spotlight/admin/collections/:collectionId` — publish, return to draft, or archive a collection.
 
-Spotlight administration uses the same comma-separated `ADMIN_EMAILS` allowlist as creator verification. Drop listings are shown only while their `spotlightUntil` date is in the future. Collection listing IDs must refer to unique active listings.
+Spotlight administration uses the same comma-separated `ADMIN_EMAILS` allowlist as creator verification. Drops appear publicly only while their start and end times include the current time. Collection detail pages are public only while the collection is published; unavailable listings are omitted.
 
 ### Ghoust Connect (Bearer token required)
 
