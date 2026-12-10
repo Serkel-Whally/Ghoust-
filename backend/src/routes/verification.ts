@@ -41,7 +41,7 @@ router.post("/", async (req, res, next) => {
   try {
     const parsed = applicationSchema.safeParse(req.body);
     if (!parsed.success) { res.status(400).json({ error: "Please complete all application fields correctly.", details: parsed.error.flatten() }); return; }
-    const user = await User.findOne({ _id: req.userId, status: "active" }).select("accountType verified").lean().exec();
+    const user = await User.findOne({ _id: req.userId, status: "active" }).select("accountType verified").lean().exec() as unknown as { accountType: string; verified: boolean } | null;
     if (!user) { res.status(404).json({ error: "Account not found." }); return; }
     if (user.accountType !== "creator") { res.status(403).json({ error: "Creator accounts are required to apply." }); return; }
     if (user.verified) { res.status(409).json({ error: "This creator is already verified." }); return; }
@@ -75,7 +75,7 @@ router.patch("/admin/applications/:applicationId", requireAdmin, async (req, res
       { _id: id.data, status: "pending" },
       { $set: { status: parsed.data.status, reviewNote: parsed.data.reviewNote, reviewedBy: req.userId, reviewedAt: new Date() } },
       { new: true, runValidators: true }
-    ).lean().exec();
+    ).lean().exec() as unknown as { userId: unknown } | null;
     if (!application) { res.status(404).json({ error: "Pending application not found. It may already have been reviewed." }); return; }
     await User.updateOne({ _id: application.userId }, { $set: { verified: parsed.data.status === "approved" } }).exec();
     res.json({ application });
