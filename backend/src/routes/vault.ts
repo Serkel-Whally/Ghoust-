@@ -24,13 +24,12 @@ router.post("/", async (req, res, next) => {
     if (!parsed.success) { res.status(400).json({ error: "A valid listing is required." }); return; }
     const listing = await Listing.findOne({ _id: parsed.data.listingId, status: "active" }).select("_id").lean().exec();
     if (!listing) { res.status(404).json({ error: "This listing is no longer available." }); return; }
-    const savedResult = await VaultItem.findOneAndUpdate(
+    await VaultItem.findOneAndUpdate(
       { userId: req.userId, listingId: listing._id },
       { $setOnInsert: { userId: req.userId, listingId: listing._id } },
       { upsert: true, new: true, setDefaultsOnInsert: true }
-    ).lean().exec();
-    const saved = savedResult as unknown as { _id: unknown } | null;
-    res.status(200).json({ saved: true, itemId: saved?._id });
+    ).exec();
+    res.status(200).json({ saved: true });
   } catch (error) { next(error); }
 });
 
