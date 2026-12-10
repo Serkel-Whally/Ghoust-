@@ -33,6 +33,15 @@ Registration requires a name, email, username, and password of at least 10 chara
 Listing kinds: `digital`, `physical`, `service`.
 Sort values: `newest`, `price_asc`, `price_desc`.
 
+### Ghoust Connect (Bearer token required)
+
+- `POST /api/connect/conversations` — start or retrieve a private conversation for an active listing; body: `{ "listingId": "..." }`.
+- `GET /api/connect/conversations` — list conversations for the signed-in buyer or creator.
+- `GET /api/connect/conversations/:conversationId/messages` — read messages, with optional `before` ISO timestamp and `limit` (1–100).
+- `POST /api/connect/conversations/:conversationId/messages` — send a message; body: `{ "body": "..." }` (1–4,000 characters).
+
+Only conversation participants can read or send messages. Conversations are tied to active listings, and creators cannot open conversations with themselves.
+
 ### Operations
 
 - `GET /api/health` — service and database health.
