@@ -58,6 +58,20 @@ Only conversation participants can read or send messages. Conversations are tied
 
 Only creator accounts can apply. Approval is the only path that sets the account's `verified` flag. Reviewer endpoints require the signed-in account email to appear in the backend `ADMIN_EMAILS` environment variable (comma-separated).
 
+### Ghoust Spotlight
+
+Public:
+- `GET /api/spotlight` — editor-selected active listings, active verified creators, currently live drops and upcoming drops.
+
+Administrator endpoints (Bearer token required; account email must be listed in backend `ADMIN_EMAILS`):
+- `GET /api/spotlight/admin/listings` — list active listings available for curation.
+- `PATCH /api/spotlight/admin/listings/:listingId/feature` — set `{ "featured": true | false }`.
+- `GET /api/spotlight/admin/drops` — list scheduled drops.
+- `POST /api/spotlight/admin/drops` — schedule a drop with `title`, `description`, `listingId`, `startsAt`, and `endsAt` (ISO 8601 timestamps).
+- `PATCH /api/spotlight/admin/drops/:dropId` — activate or pause a drop with `{ "active": true | false }`.
+
+Only active listings can be featured or attached to drops. Public drop results are time-filtered: live drops have started and not ended; upcoming drops have not started yet. Pausing a drop immediately removes it from public results.
+
 ### Operations
 
 - `GET /api/health` — service and database health.
