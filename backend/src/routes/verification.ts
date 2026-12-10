@@ -23,7 +23,7 @@ async function requireAdmin(req: Request, res: Response, next: NextFunction) {
 const applicationSchema = z.object({
   creatorName: z.string().trim().min(2).max(100),
   reason: z.string().trim().min(80).max(1500),
-  portfolioLinks: z.array(z.string().url().max(500).refine(value => /^https?:\\/\\//i.test(value), "Only HTTP and HTTPS links are accepted.")).min(1).max(5)
+  portfolioLinks: z.array(z.string().url().max(500).refine(value => value.startsWith("https://") || value.startsWith("http://"), "Only HTTP and HTTPS links are accepted.")).min(1).max(5)
 });
 
 router.get("/me", async (req, res, next) => {
