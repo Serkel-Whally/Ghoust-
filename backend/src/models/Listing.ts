@@ -9,6 +9,7 @@ const listingSchema = new Schema({
   price: { type: Number, required: true, min: 0 },
   currency: { type: String, required: true, uppercase: true, default: "USD", minlength: 3, maxlength: 3 },
   images: [{ type: String, trim: true }],
+  sellerId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
   sellerName: { type: String, required: true, trim: true, maxlength: 80 },
   sellerSlug: { type: String, required: true, lowercase: true, trim: true },
   featured: { type: Boolean, default: false, index: true },
