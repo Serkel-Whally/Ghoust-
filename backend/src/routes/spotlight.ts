@@ -112,6 +112,38 @@ router.patch("/admin/drops/:dropId", authenticate, requireAdmin, async (req, res
   } catch (error) { next(error); }
 });
 
+
+router.get("/collections/:slug", async (req, res, next) => {
+  try {
+    const collection = await SpotlightCollection.findOne({ slug: req.params.slug, status: "published" })
+      .populate({ path: "listingIds", match: { status: "active" }, select: "title slug description price currency images category kind sellerName sellerId", populate: { path: "sellerId", select: "verified" } }).lean() as any;
+    if (!collection) { res.status(404).json({ error: "Collection not found." }); return; }
+    collection.listingIds = (collection.listingIds || []).filter(Boolean);
+    res.json({ collection });
+  } catch (error) { next(error); }
+});
+
+router.get("/admin/collections", authenticate, requireAdmin, async (_req, res, next) => {
+  try {
+    const collections = await SpotlightCollection.find().sort({ updatedAt: -1 }).limit(100)
+      .populate({ path: "listingIds", select: "title slug status" }).lean();
+    res.json({ collections });
+  } catch (error) { next(error); }
+});
+
+router.patch("/admin/collections/:collectionId", authenticate, requireAdmin, async (req, res, next) => {
+  try {
+    const id = objectId.safeParse(req.params.collectionId);
+    const parsed = z.object({ status: z.enum(["draft", "published", "archived"]) }).safeParse(req.body);
+    if (!id.success || !parsed.success) { res.status(400).json({ error: "Provide a valid collection status." }); return; }
+    const update: Record<string, unknown> = { status: parsed.data.status };
+    if (parsed.data.status === "published") update.publishedAt = new Date();
+    const collection = await SpotlightCollection.findByIdAndUpdate(id.data, { $set: update }, { new: true, runValidators: true }).lean();
+    if (!collection) { res.status(404).json({ error: "Collection not found." }); return; }
+    res.json({ collection });
+  } catch (error) { next(error); }
+});
+
 router.post("/collections", authenticate, requireAdmin, async (req, res, next) => {
   try {
     const parsed = collectionSchema.safeParse(req.body);
