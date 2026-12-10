@@ -35,7 +35,7 @@ router.post("/", async (req, res, next) => {
 
 router.delete("/:listingId", async (req, res, next) => {
   try {
-    const parsed = z.string().regex(/^[a-f\\d]{24}$/i).safeParse(req.params.listingId);
+    const parsed = z.string().regex(/^[a-f\d]{24}$/i).safeParse(req.params.listingId);
     if (!parsed.success) { res.status(400).json({ error: "Invalid listing identifier." }); return; }
     await VaultItem.deleteOne({ userId: req.userId, listingId: parsed.data });
     res.json({ saved: false });
