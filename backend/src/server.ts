@@ -7,6 +7,7 @@ import listingsRouter from "./routes/listings";
 import authRouter from "./routes/auth";
 import vaultRouter from "./routes/vault";
 import connectRouter from "./routes/connect";
+import verificationRouter from "./routes/verification";
 import { notFound } from "./middleware/notFound";
 import { errorHandler } from "./middleware/errorHandler";
 
@@ -36,6 +37,7 @@ app.use("/api/auth", authRouter);
 app.use("/api/listings", listingsRouter);
 app.use("/api/vault", vaultRouter);
 app.use("/api/connect", connectRouter);
+app.use("/api/verification", verificationRouter);
 app.use(notFound);
 app.use(errorHandler);
 
