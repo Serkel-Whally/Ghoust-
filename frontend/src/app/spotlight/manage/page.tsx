@@ -27,11 +27,12 @@ export default function SpotlightManagePage() {
   const [error,setError]=useState("");
   const [notice,setNotice]=useState("");
   const load=useCallback(async()=>{
-    const [listingData,dropData]=await Promise.all([
+    const [listingData,dropData,collectionData]=await Promise.all([
       apiRequest<{listings:Listing[]}>("/api/spotlight/admin/listings"),
-      apiRequest<{drops:Drop[]}>("/api/spotlight/admin/drops")
+      apiRequest<{drops:Drop[]}>("/api/spotlight/admin/drops"),
+      apiRequest<{collections:Collection[]}>("/api/spotlight/admin/collections")
     ]);
-    setListings(listingData.listings);setDrops(dropData.drops);
+    setListings(listingData.listings);setDrops(dropData.drops);setCollections(collectionData.collections);
     if(!listingId && listingData.listings[0])setListingId(listingData.listings[0]._id);
   },[listingId]);
   useEffect(()=>{
