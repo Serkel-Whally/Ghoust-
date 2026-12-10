@@ -17,6 +17,10 @@ export default function SpotlightManagePage() {
   const [listingId,setListingId]=useState("");
   const [startsAt,setStartsAt]=useState("");
   const [endsAt,setEndsAt]=useState("");
+  const [collectionTitle,setCollectionTitle]=useState("");
+  const [collectionDescription,setCollectionDescription]=useState("");
+  const [collectionCover,setCollectionCover]=useState("");
+  const [collectionListingIds,setCollectionListingIds]=useState<string[]>([]);
   const [loading,setLoading]=useState(true);
   const [busy,setBusy]=useState("");
   const [error,setError]=useState("");
@@ -48,6 +52,14 @@ export default function SpotlightManagePage() {
     }catch(e){setError(e instanceof Error?e.message:"Could not schedule this drop.");}
     finally{setBusy("");}
   }
+  async function createCollection(event:FormEvent<HTMLFormElement>){
+    event.preventDefault();setBusy("new-collection");setError("");setNotice("");
+    try{
+      await apiRequest("/api/spotlight/collections",{method:"POST",body:JSON.stringify({title:collectionTitle,description:collectionDescription,coverImage:collectionCover||undefined,listingIds:collectionListingIds,status:"published"})});
+      setCollectionTitle("");setCollectionDescription("");setCollectionCover("");setCollectionListingIds([]);setNotice("Your curated collection is now live on Spotlight.");
+    }catch(e){setError(e instanceof Error?e.message:"Could not publish this collection.");}
+    finally{setBusy("");}
+  }
   async function toggleDrop(drop:Drop){
     setBusy(drop._id);setError("");setNotice("");
     try{await apiRequest("/api/spotlight/admin/drops/"+drop._id,{method:"PATCH",body:JSON.stringify({active:!drop.active})});setDrops(items=>items.map(item=>item._id===drop._id?{...item,active:!item.active}:item));}
@@ -63,6 +75,15 @@ export default function SpotlightManagePage() {
           <div className="spotlight-admin-list">{listings.map(item=><div className="spotlight-admin-listing" key={item._id}><div className="spotlight-admin-thumb">{item.images?.[0]?<img src={item.images[0]} alt=""/>:<Ghost size={19}/>}</div><div className="spotlight-admin-listing-info"><strong>{item.title}</strong><small>{item.category} · {item.sellerName} · {item.currency} {item.price.toFixed(2)}</small></div><button className={item.featured?"spotlight-toggle active":"spotlight-toggle"} disabled={busy===item._id} onClick={()=>void feature(item._id,!item.featured)} aria-label={item.featured?"Remove from Spotlight":"Feature this listing"}>{busy===item._id?<LoaderCircle size={19} className="spin"/>:item.featured?<ToggleRight size={22}/>:<ToggleLeft size={22}/>}</button></div>)}
             {!listings.length&&<div className="spotlight-empty">No active listings are available to feature yet.</div>}
           </div>
+        </section>
+        <section className="spotlight-admin-section"><div className="spotlight-admin-heading"><div><div className="eyebrow">Build a rabbit hole</div><h2 className="display">Curated collections.</h2><p>Group active listings into a themed edit and publish it directly to the public Spotlight page.</p></div><Sparkles size={22}/></div>
+          <form className="card spotlight-drop-form" onSubmit={createCollection}>
+            <label>Collection title<input value={collectionTitle} onChange={e=>setCollectionTitle(e.target.value)} minLength={3} maxLength={90} required placeholder="Objects for a slower Sunday"/></label>
+            <label>Collection story<textarea value={collectionDescription} onChange={e=>setCollectionDescription(e.target.value)} minLength={20} maxLength={600} required rows={3} placeholder="What connects these finds? Give the collection a point of view…"/></label>
+            <label>Cover image URL <span className="muted">(optional)</span><input type="url" value={collectionCover} onChange={e=>setCollectionCover(e.target.value)} placeholder="https://…"/></label>
+            <label>Choose listings<select multiple size={Math.min(6,Math.max(3,listings.length))} value={collectionListingIds} onChange={e=>setCollectionListingIds(Array.from(e.target.selectedOptions,option=>option.value))} required>{listings.map(item=><option value={item._id} key={item._id}>{item.title} — {item.sellerName}</option>)}</select><small className="muted">Select one or more active listings. Use Ctrl or ⌘ to select multiple on desktop.</small></label>
+            <button className="primary" disabled={busy==="new-collection"||!listings.length||!collectionListingIds.length}>{busy==="new-collection"?<LoaderCircle size={16} className="spin"/>:<Plus size={16}/>} Publish collection</button>
+          </form>
         </section>
         <section className="spotlight-admin-section"><div className="spotlight-admin-heading"><div><div className="eyebrow">Timed releases</div><h2 className="display">Schedule a drop.</h2><p>Choose an active listing and define exactly when its drop goes live and ends.</p></div><CalendarClock size={22}/></div>
           <form className="card spotlight-drop-form" onSubmit={createDrop}>
