@@ -4,6 +4,7 @@ import express from "express";
 import helmet from "helmet";
 import mongoose from "mongoose";
 import listingsRouter from "./routes/listings";
+import authRouter from "./routes/auth";
 import { notFound } from "./middleware/notFound";
 import { errorHandler } from "./middleware/errorHandler";
 
@@ -29,6 +30,7 @@ app.get("/api", (_req, res) => {
   res.json({ name: "Ghoust API", message: "Access another side of the market.", version: "0.2.0" });
 });
 
+app.use("/api/auth", authRouter);
 app.use("/api/listings", listingsRouter);
 app.use(notFound);
 app.use(errorHandler);
