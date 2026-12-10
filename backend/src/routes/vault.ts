@@ -20,15 +20,16 @@ router.get("/", async (req, res, next) => {
 
 router.post("/", async (req, res, next) => {
   try {
-    const parsed = z.object({ listingId: z.string().regex(/^[a-f\\d]{24}$/i) }).safeParse(req.body);
+    const parsed = z.object({ listingId: z.string().regex(/^[a-f\d]{24}$/i) }).safeParse(req.body);
     if (!parsed.success) { res.status(400).json({ error: "A valid listing is required." }); return; }
     const listing = await Listing.findOne({ _id: parsed.data.listingId, status: "active" }).select("_id").lean().exec();
     if (!listing) { res.status(404).json({ error: "This listing is no longer available." }); return; }
-    const saved = await VaultItem.findOneAndUpdate(
+    const savedResult = await VaultItem.findOneAndUpdate(
       { userId: req.userId, listingId: listing._id },
       { $setOnInsert: { userId: req.userId, listingId: listing._id } },
       { upsert: true, new: true, setDefaultsOnInsert: true }
-    ).lean().exec() as { _id: unknown } | null;
+    ).lean().exec();
+    const saved = savedResult as unknown as { _id: unknown } | null;
     res.status(200).json({ saved: true, itemId: saved?._id });
   } catch (error) { next(error); }
 });
