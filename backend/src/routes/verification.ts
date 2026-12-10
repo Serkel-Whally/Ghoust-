@@ -23,7 +23,7 @@ async function requireAdmin(req: Request, res: Response, next: NextFunction) {
 const applicationSchema = z.object({
   creatorName: z.string().trim().min(2).max(100),
   reason: z.string().trim().min(80).max(1500),
-  portfolioLinks: z.array(z.string().url().max(500)).min(1).max(5)
+  portfolioLinks: z.array(z.string().url().max(500).refine(value => /^https?:\\/\\//i.test(value), "Only HTTP and HTTPS links are accepted.")).min(1).max(5)
 });
 
 router.get("/me", async (req, res, next) => {
@@ -68,7 +68,7 @@ router.get("/admin/applications", requireAdmin, async (req, res, next) => {
 
 router.patch("/admin/applications/:applicationId", requireAdmin, async (req, res, next) => {
   try {
-    const id = z.string().regex(/^[a-f\\d]{24}$/i).safeParse(req.params.applicationId);
+    const id = z.string().regex(/^[a-f\d]{24}$/i).safeParse(req.params.applicationId);
     const parsed = z.object({ status: z.enum(["approved", "rejected"]), reviewNote: z.string().trim().max(1000).default("") }).safeParse(req.body);
     if (!id.success || !parsed.success) { res.status(400).json({ error: "Invalid review request." }); return; }
     const application = await VerificationApplication.findOneAndUpdate(
