@@ -42,6 +42,15 @@ Sort values: `newest`, `price_asc`, `price_desc`.
 
 Only conversation participants can read or send messages. Conversations are tied to active listings, and creators cannot open conversations with themselves.
 
+### Ghoust Verified (Bearer token required)
+
+- `GET /api/verification/me` — current creator verification status and latest application.
+- `POST /api/verification` — submit a creator application with a creator/studio name, an 80–1,500 character explanation, and 1–5 public HTTP(S) portfolio links.
+- `GET /api/verification/admin/applications?status=pending` — list applications for authorised reviewers.
+- `PATCH /api/verification/admin/applications/:applicationId` — approve or reject a pending application; body: `{ "status": "approved" | "rejected", "reviewNote": "..." }`.
+
+Only creator accounts can apply. A unique pending-application constraint prevents duplicate submissions. Approval is the only path that sets the account's `verified` flag; users cannot set it through profile editing. Reviewer endpoints require the signed-in account email to appear in the backend `ADMIN_EMAILS` environment variable (comma-separated). Configure this on the backend host before using the review queue. Review evidence should be limited to public portfolio or professional links; do not request passwords or private identity documents through this form.
+
 ### Operations
 
 - `GET /api/health` — service and database health.
